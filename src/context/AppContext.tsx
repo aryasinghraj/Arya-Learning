@@ -17,19 +17,12 @@ import {
   VirtualLabExperiment
 } from '../types';
 import { INITIAL_CHAPTERS } from '../data/curriculum';
-import { CBSE9_STUBS } from '../data/cbse9Stubs';
+import { GENERATED_CONTENT_FILES, GENERATED_STUBS } from '../data/generatedStubs';
 import { VIRTUAL_LAB_EXPERIMENTS } from '../data/virtualLabs';
 import { EXAM_PAPERS, INITIAL_FRIENDS } from '../data/examsData';
 import { idbGet, idbSet } from '../services/offlineStore';
 
-const CBSE9_IDS = new Set(CBSE9_STUBS.map((s) => s.id));
-const CBSE9_CONTENT_FILES = [
-  '/content/cbse9/science.json',
-  '/content/cbse9/mathematics.json',
-  '/content/cbse9/social_science.json',
-  '/content/cbse9/english.json',
-  '/content/cbse9/hindi.json'
-];
+const GENERATED_IDS = new Set(GENERATED_STUBS.map((s) => s.id));
 
 function mergeChapters(existing: ChapterMaterial[], incoming: ChapterMaterial[]): ChapterMaterial[] {
   const map = new Map<string, ChapterMaterial>();
@@ -204,11 +197,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
-  // Lazily load all 77 verified CBSE Class 9 chapters from static JSON chunks
+  // Lazily load all verified CBSE Classes 8, 9, and 10 chapters from static JSON chunks
   useEffect(() => {
     let active = true;
     Promise.all(
-      CBSE9_CONTENT_FILES.map((url) =>
+      GENERATED_CONTENT_FILES.map((url) =>
         fetch(url)
           .then((res) => (res.ok ? (res.json() as Promise<ChapterMaterial[]>) : []))
           .catch(() => [] as ChapterMaterial[])
@@ -327,7 +320,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setChapters((prev) => {
       const next = [...prev, ch];
       const customOnly = next.filter(
-        (c) => !INITIAL_CHAPTERS.some((ic) => ic.id === c.id) && !CBSE9_IDS.has(c.id)
+        (c) => !INITIAL_CHAPTERS.some((ic) => ic.id === c.id) && !GENERATED_IDS.has(c.id)
       );
       idbSet('customChapters_v2', customOnly);
       return next;

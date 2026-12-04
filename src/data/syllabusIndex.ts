@@ -1,5 +1,5 @@
 import { Board, ClassLevel, StreamType, SubjectInfo, SyllabusChapterStub } from '../types';
-import { CBSE9_STUBS } from './cbse9Stubs';
+import { GENERATED_STUBS } from './generatedStubs';
 
 export const SUBJECTS: SubjectInfo[] = [
   // ================= CBSE (Classes 8-10 General) =================
@@ -40,10 +40,10 @@ export const SUBJECTS: SubjectInfo[] = [
  * Syllabus chapter catalog (chapters without full 12-section material show honestly as "Content Pending")
  */
 export const SYLLABUS_CATALOG_STUBS: SyllabusChapterStub[] = [
-  // Class 8 CBSE
-  { id: 'cbse-8-sci-ch1', board: 'CBSE', classLevel: 8, stream: 'General', subjectId: 'cbse-8-10-sci', chapterNumber: 1, title: { en: 'Crop Production and Management', hi: 'फसल उत्पादन एवं प्रबंध' }, sourceId: 'src-ncert' },
-  { id: 'cbse-8-sci-ch2', board: 'CBSE', classLevel: 8, stream: 'General', subjectId: 'cbse-8-10-sci', chapterNumber: 2, title: { en: 'Microorganisms: Friend and Foe', hi: 'सूक्ष्मजीव: मित्र एवं शत्रु' }, sourceId: 'src-ncert' },
-  { id: 'cbse-8-sci-ch11', board: 'CBSE', classLevel: 8, stream: 'General', subjectId: 'cbse-8-10-sci', chapterNumber: 11, title: { en: 'Chemical Effects of Electric Current', hi: 'विद्युत धारा के रासायनिक प्रभाव' }, sourceId: 'src-ncert', linkedLabId: 'lab-circuit-builder' },
+  // Verified generated curriculum (CBSE Class 8 Science, CBSE Class 9 all 5 subjects, CBSE Class 10 all 5 subjects)
+  ...GENERATED_STUBS,
+
+  // Class 8 CBSE Maths & RBSE
   { id: 'cbse-8-math-ch1', board: 'CBSE', classLevel: 8, stream: 'General', subjectId: 'cbse-8-10-math', chapterNumber: 1, title: { en: 'Rational Numbers', hi: 'परिमेय संख्याएँ' }, sourceId: 'src-ncert' },
   { id: 'cbse-8-math-ch2', board: 'CBSE', classLevel: 8, stream: 'General', subjectId: 'cbse-8-10-math', chapterNumber: 2, title: { en: 'Linear Equations in One Variable', hi: 'एक चर वाले रैखिक समीकरण' }, sourceId: 'src-ncert' },
 
@@ -51,15 +51,11 @@ export const SYLLABUS_CATALOG_STUBS: SyllabusChapterStub[] = [
   { id: 'rbse-8-sci-ch1', board: 'RBSE', classLevel: 8, stream: 'General', subjectId: 'rbse-8-10-sci', chapterNumber: 1, title: { en: 'Crop Production and Management', hi: 'फसल उत्पादन एवं प्रबंध' }, sourceId: 'src-rbse' },
   { id: 'rbse-8-math-ch1', board: 'RBSE', classLevel: 8, stream: 'General', subjectId: 'rbse-8-10-math', chapterNumber: 1, title: { en: 'Rational Numbers', hi: 'परिमेय संख्याएँ' }, sourceId: 'src-rbse' },
 
-  // Class 9 CBSE (77 full verified chapters from SmartLearning_Content) & RBSE
-  ...CBSE9_STUBS,
+  // Class 9 RBSE
   { id: 'rbse-9-sci-ch8', board: 'RBSE', classLevel: 9, stream: 'General', subjectId: 'rbse-8-10-sci', chapterNumber: 8, title: { en: 'Motion', hi: 'गति' }, sourceId: 'src-rbse' },
   { id: 'rbse-9-math-ch2', board: 'RBSE', classLevel: 9, stream: 'General', subjectId: 'rbse-8-10-math', chapterNumber: 2, title: { en: 'Polynomials', hi: 'बहुपद' }, sourceId: 'src-rbse' },
 
-  // Class 10 CBSE & RBSE
-  { id: 'cbse-10-sci-ch1', board: 'CBSE', classLevel: 10, stream: 'General', subjectId: 'cbse-8-10-sci', chapterNumber: 1, title: { en: 'Chemical Reactions and Equations', hi: 'रासायनिक अभिक्रियाएँ एवं समीकरण' }, sourceId: 'src-cbse-acad', linkedLabId: 'lab-equation-balancer' },
-  { id: 'cbse-10-sci-ch2', board: 'CBSE', classLevel: 10, stream: 'General', subjectId: 'cbse-8-10-sci', chapterNumber: 2, title: { en: 'Acids, Bases and Salts', hi: 'अम्ल, क्षारक एवं लवण' }, sourceId: 'src-cbse-acad', linkedLabId: 'lab-ph-scale' },
-  { id: 'cbse-10-sci-ch9', board: 'CBSE', classLevel: 10, stream: 'General', subjectId: 'cbse-8-10-sci', chapterNumber: 9, title: { en: 'Light: Reflection and Refraction', hi: 'प्रकाश: परावर्तन तथा अपवर्तन' }, sourceId: 'src-cbse-acad', linkedLabId: 'lab-optics' },
+  // Class 10 RBSE
   { id: 'rbse-10-sci-ch1', board: 'RBSE', classLevel: 10, stream: 'General', subjectId: 'rbse-8-10-sci', chapterNumber: 1, title: { en: 'Chemical Reactions and Equations', hi: 'रासायनिक अभिक्रियाएँ एवं समीकरण' }, sourceId: 'src-rbse', linkedLabId: 'lab-equation-balancer' },
   { id: 'rbse-10-sci-ch11', board: 'RBSE', classLevel: 10, stream: 'General', subjectId: 'rbse-8-10-sci', chapterNumber: 11, title: { en: 'Electricity', hi: 'विद्युत' }, sourceId: 'src-rbse', linkedLabId: 'lab-ohms-law' },
   { id: 'rbse-10-math-ch8', board: 'RBSE', classLevel: 10, stream: 'General', subjectId: 'rbse-8-10-math', chapterNumber: 8, title: { en: 'Introduction to Trigonometry', hi: 'त्रिकोणमिति का परिचय' }, sourceId: 'src-rbse' },

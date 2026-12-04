@@ -23,6 +23,7 @@ export const ExamsSection: React.FC = () => {
   const lang = profile.language;
 
   const [examTypeFilter, setExamTypeFilter] = useState<string>(examPresetType || 'All');
+  const [classFilter, setClassFilter] = useState<'All' | ClassLevel>('All');
   const [yearFilter, setYearFilter] = useState<string>('All');
   const [showGenerator, setShowGenerator] = useState(false);
   const [activePaper, setActivePaper] = useState<ExamPaper | null>(null);
@@ -41,11 +42,12 @@ export const ExamsSection: React.FC = () => {
   const filteredPapers = useMemo(() => {
     return papers.filter((p) => {
       if (p.board !== profile.activeBoard) return false;
+      if (classFilter !== 'All' && p.classLevel !== classFilter) return false;
       if (examTypeFilter !== 'All' && p.examType !== examTypeFilter) return false;
       if (yearFilter !== 'All' && String(p.year) !== yearFilter) return false;
       return true;
     });
-  }, [papers, profile.activeBoard, examTypeFilter, yearFilter]);
+  }, [papers, profile.activeBoard, classFilter, examTypeFilter, yearFilter]);
 
   const handleGenerateAI = () => {
     const generated = generateAIModelPaper(
@@ -300,10 +302,19 @@ export const ExamsSection: React.FC = () => {
             </button>
           ))}
           <select
-            value={profile.classLevel}
-            onChange={(e) => updateProfile({ classLevel: Number(e.target.value) as ClassLevel })}
+            value={classFilter}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === 'All') setClassFilter('All');
+              else {
+                const clsNum = Number(val) as ClassLevel;
+                setClassFilter(clsNum);
+                updateProfile({ classLevel: clsNum });
+              }
+            }}
             className="rounded-full bg-[#F1F2F5] px-3.5 py-1.5 text-xs font-bold"
           >
+            <option value="All">{lang === 'hi' ? 'सभी कक्षाएँ (8–12)' : 'All Classes (8–12)'}</option>
             {[8, 9, 10, 11, 12].map((c) => (
               <option key={c} value={c}>
                 {lang === 'hi' ? `कक्षा ${c}` : `Class ${c}`}

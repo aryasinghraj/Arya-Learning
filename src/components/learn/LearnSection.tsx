@@ -76,8 +76,20 @@ export const LearnSection: React.FC = () => {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [activeNoteTab, setActiveNoteTab] = useState<NoteSectionKey>('complete');
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
-  const [dailyAnswers, setDailyAnswers] = useState<Record<number, number>>({});
+  const [testSubmitted, setTestSubmitted] = useState<Record<string, boolean>>({});
+  const [dailyAnswers, setDailyAnswers] = useState<Record<string, number>>({});
   const [pendingNoticeId, setPendingNoticeId] = useState<string | null>(null);
+
+  const daily10Questions = useMemo(() => {
+    const classBoardMcqs = chapters
+      .filter((c) => c.published && c.board === profile.activeBoard && c.classLevel === profile.classLevel)
+      .flatMap((c) => c.mcqs);
+    if (classBoardMcqs.length >= 10) return classBoardMcqs.slice(0, 10);
+    const sameBoardMcqs = chapters
+      .filter((c) => c.published && c.board === profile.activeBoard && c.classLevel !== profile.classLevel)
+      .flatMap((c) => c.mcqs);
+    return [...classBoardMcqs, ...sameBoardMcqs].slice(0, 10);
+  }, [chapters, profile.activeBoard, profile.classLevel]);
 
   const subjects = useMemo(
     () => getSubjectsFor(profile.activeBoard, profile.classLevel, profile.stream),
@@ -339,7 +351,7 @@ export const LearnSection: React.FC = () => {
             </div>
           )}
 
-          {(activeNoteTab === 'mcqs' || activeNoteTab === 'test') && (
+          {activeNoteTab === 'mcqs' && (
             <div className="space-y-3">
               {currentChapter.mcqs.map((q, qi) => {
                 const chosen = mcqAnswers[q.id];
@@ -374,6 +386,87 @@ export const LearnSection: React.FC = () => {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {activeNoteTab === 'test' && (
+            <div className="space-y-3">
+              <div className="rounded-2xl bg-[#CDB8F0]/35 px-4 py-3 flex items-center justify-between text-xs font-extrabold">
+                <span>
+                  {lang === 'hi'
+                    ? `अध्याय टेस्ट (${currentChapter.mcqs.length} प्रश्न)`
+                    : `Chapter Test (${currentChapter.mcqs.length} Questions)`}
+                </span>
+                {testSubmitted[currentChapter.id] && (
+                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-3 py-1">
+                    {lang === 'hi' ? 'अंक:' : 'Score:'}{' '}
+                    {currentChapter.mcqs.filter((q) => mcqAnswers[q.id] === q.correctIndex).length} /{' '}
+                    {currentChapter.mcqs.length}
+                  </span>
+                )}
+              </div>
+              {currentChapter.mcqs.map((q, qi) => {
+                const chosen = mcqAnswers[q.id];
+                const isDone = !!testSubmitted[currentChapter.id];
+                return (
+                  <div key={q.id} className="rounded-2xl bg-[#F1F2F5] p-4 space-y-2">
+                    <div className="text-sm font-extrabold">{qi + 1}. {q.question[lang]}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {q.options[lang].map((opt, oi) => {
+                        let cls = chosen === oi ? 'bg-[#CDB8F0] ring-2 ring-[#0C0910]' : 'bg-white';
+                        if (isDone) {
+                          if (oi === q.correctIndex) cls = 'bg-emerald-100 ring-2 ring-emerald-500';
+                          else if (chosen === oi) cls = 'bg-rose-100 ring-2 ring-rose-500';
+                        }
+                        return (
+                          <button
+                            key={oi}
+                            type="button"
+                            disabled={isDone}
+                            onClick={() => setMcqAnswers((p) => ({ ...p, [q.id]: oi }))}
+                            className={`rounded-xl px-3 py-2 text-left text-xs font-bold ${cls}`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {isDone && (
+                      <div className="text-xs font-semibold text-[#0C0910]/80">{q.explanation[lang]}</div>
+                    )}
+                  </div>
+                );
+              })}
+              <div className="flex items-center justify-end gap-2 pt-1">
+                {testSubmitted[currentChapter.id] ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTestSubmitted((p) => ({ ...p, [currentChapter.id]: false }));
+                      setMcqAnswers((p) => {
+                        const next = { ...p };
+                        currentChapter.mcqs.forEach((q) => delete next[q.id]);
+                        return next;
+                      });
+                    }}
+                    className="rounded-full bg-[#F1F2F5] px-5 py-2 text-xs font-extrabold"
+                  >
+                    {lang === 'hi' ? 'पुनः प्रयास करें' : 'Retake Test'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const correct = currentChapter.mcqs.filter((q) => mcqAnswers[q.id] === q.correctIndex).length;
+                      setTestSubmitted((p) => ({ ...p, [currentChapter.id]: true }));
+                      awardXP(correct * 10 + 20, 10);
+                    }}
+                    className="rounded-full bg-[#0C0910] px-6 py-2.5 text-xs font-extrabold text-white"
+                  >
+                    {lang === 'hi' ? 'टेस्ट सबमिट करें' : 'Submit Chapter Test'}
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -572,23 +665,34 @@ export const LearnSection: React.FC = () => {
 
       {learnPresetDaily10 && (
         <div className="rounded-[24px] bg-white p-4 shadow-soft space-y-3">
-          {chapters.flatMap((c) => c.mcqs).slice(0, 5).map((q, i) => (
+          <div className="flex items-center justify-between text-xs font-extrabold">
+            <span>
+              {profile.activeBoard} · {lang === 'hi' ? `कक्षा ${profile.classLevel}` : `Class ${profile.classLevel}`} ·{' '}
+              {daily10Questions.length} {lang === 'hi' ? 'प्रश्न' : 'Questions'}
+            </span>
+            <span className="rounded-full bg-[#FFF1A8] px-3 py-1">
+              {lang === 'hi' ? 'सही:' : 'Correct:'}{' '}
+              {daily10Questions.filter((q) => dailyAnswers[q.id] === q.correctIndex).length} /{' '}
+              {daily10Questions.length}
+            </span>
+          </div>
+          {daily10Questions.map((q, i) => (
             <div key={q.id} className="rounded-2xl bg-[#F1F2F5] p-3.5 space-y-2">
               <div className="text-xs font-extrabold">{i + 1}. {q.question[lang]}</div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {q.options[lang].map((opt, oi) => (
                   <button
                     key={oi}
                     type="button"
                     onClick={() => {
-                      if (dailyAnswers[i] === undefined && oi === q.correctIndex) awardXP(10, 1);
-                      setDailyAnswers((p) => ({ ...p, [i]: oi }));
+                      if (dailyAnswers[q.id] === undefined && oi === q.correctIndex) awardXP(10, 1);
+                      setDailyAnswers((p) => ({ ...p, [q.id]: oi }));
                     }}
                     className={`rounded-xl px-3 py-1.5 text-left text-xs font-bold ${
-                      dailyAnswers[i] !== undefined
+                      dailyAnswers[q.id] !== undefined
                         ? oi === q.correctIndex
                           ? 'bg-emerald-100'
-                          : dailyAnswers[i] === oi
+                          : dailyAnswers[q.id] === oi
                           ? 'bg-rose-100'
                           : 'bg-white'
                         : 'bg-white'
@@ -598,6 +702,9 @@ export const LearnSection: React.FC = () => {
                   </button>
                 ))}
               </div>
+              {dailyAnswers[q.id] !== undefined && (
+                <div className="text-[11px] font-semibold text-[#0C0910]/75">{q.explanation[lang]}</div>
+              )}
             </div>
           ))}
         </div>
