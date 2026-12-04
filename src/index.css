@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Poppins', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background-color: #F1F2F5;
+    color: #0C0910;
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Welcome Screen Soft Lavender Gradient */
+.bg-welcome-lavender {
+  background: linear-gradient(180deg, #D9C4FA 0%, #E7DAFC 55%, #D5BDF8 100%);
+}
+
+/* Layered Diagonal Striped Banner (#EA9BFB -> #D78DF7) */
+.bg-striped-banner {
+  background-color: #EA9BFB;
+  background-image: repeating-linear-gradient(
+    -60deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.14) 14px,
+    transparent 14px,
+    transparent 28px
+  );
+}
+
+.bg-striped-lavender {
+  background-color: #CDB8F0;
+  background-image: repeating-linear-gradient(
+    -60deg,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.18) 12px,
+    transparent 12px,
+    transparent 24px
+  );
+}
+
+.bg-striped-yellow {
+  background-color: #FFF1A8;
+  background-image: repeating-linear-gradient(
+    -60deg,
+    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0.28) 12px,
+    transparent 12px,
+    transparent 24px
+  );
+}
+
+/* Hatched progress & capsule bars */
+.bg-hatched-track {
+  background-color: #F3F4F6;
+  background-image: repeating-linear-gradient(
+    -55deg,
+    transparent,
+    transparent 4px,
+    #D1D5DB 4px,
+    #D1D5DB 6px
+  );
+}
+
+.bg-hatched-bar-grey {
+  background-color: #F8F8FA;
+  background-image: repeating-linear-gradient(
+    -55deg,
+    transparent,
+    transparent 4px,
+    #D4D4D8 4px,
+    #D4D4D8 6px
+  );
+}
+
+.bg-hatched-bar-pink {
+  background-color: #EA9BFB;
+  background-image: repeating-linear-gradient(
+    -55deg,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.55) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

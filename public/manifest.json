@@ -1,0 +1,16 @@
+{
+  "name": "Arya Learning",
+  "short_name": "Arya Learning",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F2FF",
+  "theme_color": "#0D0D10",
+  "description": "Classes 8-12 RBSE & CBSE Smart Learning Ecosystem",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

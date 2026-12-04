@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build & TypeScript cache
+dist/
+*.tsbuildinfo
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Capacitor / Android build artifacts
+android/app/build/
+.gradle/
